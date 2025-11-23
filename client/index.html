@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Papu chat</title>
+    <style>
+        body {
+          margin: 0;
+          padding-bottom: 3.5rem;
+          font-family: "Segoe UI", Roboto, Arial, sans-serif;
+          background: #1a1d23;
+          color: #e4e4e4;
+        }
+
+        #messages {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+          max-width: 600px;
+          margin: 0 auto;
+          padding-top: 1rem;
+        }
+
+        #messages > li {
+          margin: 0.5rem;
+          padding: 0.6rem 1rem;
+          background: #2a2f39;
+          border-radius: 8px;
+          width: fit-content;
+          max-width: 90%;
+          animation: fadeIn 0.15s ease;
+        }
+
+        #messages > li:nth-child(odd) {
+          background: #323846;
+        }
+
+        .system {
+          background: #3b2f11 !important;
+          color: #ffd86b !important;
+          font-style: italic;
+        }
+
+        .from {
+          font-weight: 700;
+          color: #71a5ff;
+        }
+
+        #form {
+          position: fixed;
+          bottom: 0;
+          width: 100%;
+          background: #11141a;
+          padding: 0.5rem;
+          display: flex;
+          gap: 0.4rem;
+          border-top: 2px solid #20242c;
+        }
+
+        #input {
+          flex: 1;
+          padding: 0.7rem 1rem;
+          border-radius: 25px;
+          border: none;
+          background: #2d3340;
+          color: #fff;
+        }
+
+        #input:focus {
+          outline: 2px solid #4d8dff;
+        }
+
+        #form button {
+          padding: 0 1rem;
+          background: #4d8dff;
+          border: none;
+          border-radius: 6px;
+          color: #fff;
+          font-weight: 600;
+          cursor: pointer;
+        }
+
+        #form button:hover {
+          background: #2a6fe8;
+        }
+    </style>
+</head>
+<body>
+    <ul id="messages"></ul>
+    <form action="" id="form">
+        <input type="text" id="input" autocomplete="off">
+        <button>Send</button>
+    </form>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script>
+        let socket = io();
+
+        let form = document.getElementById('form');
+        let input = document.getElementById('input');
+        let messages = document.getElementById('messages');
+
+        function addMessage(msg) {
+            let item = document.createElement('li');
+            if (msg && typeof msg === 'object') {
+                if (msg.system) item.classList.add('system');
+                const who = msg.from === 'server' ? 'Servidor' : msg.from;
+                const spanFrom = document.createElement('span');
+                spanFrom.className = 'from';
+                spanFrom.textContent = who + ':';
+                item.appendChild(spanFrom);
+
+                const spanText = document.createElement('span');
+                spanText.textContent = ' ' + msg.text;
+                item.appendChild(spanText);
+            } else {
+                item.textContent = String(msg);
+            }
+
+            messages.appendChild(item);
+            window.scrollTo(0, document.body.scrollHeight);
+        }
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const texto = input.value && input.value.trim();
+            if (!texto) return;
+            socket.emit('chat message', texto);
+            input.value = '';
+        });
+
+        socket.on('chat message', function(msg) {
+            addMessage(msg);
+        });
+    </script>
+</body>
+</html>
